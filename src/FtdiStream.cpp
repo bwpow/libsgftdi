@@ -130,7 +130,7 @@ size_t FtdiStream::print_errors (const std::string_view prefix)
 bool FtdiStream::is_ending (void) const
 {
 	#ifdef SHAGA_THREADING
-	return _naked_state->should_cancel.load (std::memory_order::memory_order_relaxed);
+	return _naked_state->should_cancel.load (std::memory_order_relaxed);
 	#else
 	return _naked_state->should_cancel;
 	#endif // SHAGA_THREADING
@@ -150,7 +150,7 @@ void FtdiStream::enable_reading (const uint_fast32_t stream_id)
 	}
 
 	#ifdef SHAGA_THREADING
-	if (_naked_state->should_cancel.load (std::memory_order::memory_order_acquire) == true) {
+	if (true == _naked_state->should_cancel.load (std::memory_order_acquire)) {
 		return;
 	}
 	#else
@@ -197,7 +197,7 @@ void FtdiStream::disable_reading (const uint_fast32_t stream_id)
 	}
 
 	#ifdef SHAGA_THREADING
-	if (_naked_state->should_cancel.load (std::memory_order::memory_order_acquire) == true) {
+	if (true == _naked_state->should_cancel.load (std::memory_order_acquire)) {
 		return;
 	}
 	#else
@@ -244,7 +244,7 @@ void FtdiStream::reset_stream (const uint_fast32_t stream_id)
 	}
 
 	#ifdef SHAGA_THREADING
-	if (_naked_state->should_cancel.load (std::memory_order::memory_order_acquire) == true) {
+	if (true == _naked_state->should_cancel.load (std::memory_order_acquire)) {
 		return;
 	}
 	#else
@@ -279,7 +279,7 @@ bool FtdiStream::is_started_thread (void) const
 bool FtdiStream::is_active_thread (void) const
 {
 	#ifdef SHAGA_THREADING
-	return (true == _naked_state->is_started_thr) && (false == _naked_state->should_cancel.load (std::memory_order::memory_order_relaxed));
+	return (true == _naked_state->is_started_thr) && (false == _naked_state->should_cancel.load (std::memory_order_relaxed));
 	#else
 	return false;
 	#endif // SHAGA_THREADING

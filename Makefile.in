@@ -96,7 +96,14 @@ prep:
 	$(MKDIR) $(LIBDIR)
 	$(MKDIR) $(BINDIR)
 
+STD_STAMP = $(OBJDIR)/.sgftdi-$(SHAGA_STD)
+
+$(STD_STAMP): | prep
+	$(RM) $(OBJDIR)/.sgftdi-c++*
+	touch $@
+
 clean:
+	$(RM) $(OBJDIR)/.sgftdi-c++*
 	$(RM) $(MT_FULLLIB) $(MT_FULLOBJS) $(MT_LITELIB) $(MT_LITEOBJS) $(MT_DEBUGLIB) $(MT_DEBUGOBJS) $(MT_TESTBIN) $(MT_TESTOBJS)
 	$(RM) $(ST_FULLLIB) $(ST_FULLOBJS) $(ST_LITELIB) $(ST_LITEOBJS) $(ST_DEBUGLIB) $(ST_DEBUGOBJS) $(ST_TESTBIN) $(ST_TESTOBJS)
 
@@ -105,7 +112,8 @@ distclean: clean
 	$(RM) -r $(OBJDIR)/
 	$(RM) -r $(BINDIR)/
 
-remake: | clean all
+remake: clean
+	$(MAKE) all
 
 #############################################################################
 ## DEBUG                                                                   ##
@@ -116,7 +124,7 @@ $(MT_DEBUGLIB): $(MT_DEBUGOBJS)
 	$(RM) $@
 	$(AR) rcsD $@ $^
 
-$(MT_DEBUGDIR)/%.o:%.cpp | prep
+$(MT_DEBUGDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(MT_DEBUGFLAGS) $(MT_CPPFLAGS) -c $< -o $@
 
 $(MT_DEBUGDIR)/%.o:%.c | prep
@@ -129,7 +137,7 @@ $(ST_DEBUGLIB): $(ST_DEBUGOBJS)
 	$(RM) $@
 	$(AR) rcsD $@ $^
 
-$(ST_DEBUGDIR)/%.o:%.cpp | prep
+$(ST_DEBUGDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(ST_DEBUGFLAGS) $(ST_CPPFLAGS) -c $< -o $@
 
 $(ST_DEBUGDIR)/%.o:%.c | prep
@@ -145,7 +153,7 @@ $(MT_FULLLIB): $(MT_FULLOBJS)
 	$(STRIP) $^
 	$(AR) rcsD $@ $^
 
-$(MT_FULLDIR)/%.o:%.cpp | prep
+$(MT_FULLDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(MT_FULLFLAGS) $(MT_CPPFLAGS) -c $< -o $@
 
 $(MT_FULLDIR)/%.o:%.c | prep
@@ -159,7 +167,7 @@ $(ST_FULLLIB): $(ST_FULLOBJS)
 	$(STRIP) $^
 	$(AR) rcsD $@ $^
 
-$(ST_FULLDIR)/%.o:%.cpp | prep
+$(ST_FULLDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(ST_FULLFLAGS) $(ST_CPPFLAGS) -c $< -o $@
 
 $(ST_FULLDIR)/%.o:%.c | prep
@@ -175,7 +183,7 @@ $(MT_LITELIB): $(MT_LITEOBJS)
 	$(STRIP) $^
 	$(AR) rcsD $@ $^
 
-$(MT_LITEDIR)/%.o:%.cpp | prep
+$(MT_LITEDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(MT_LITEFLAGS) $(MT_CPPFLAGS) -c $< -o $@
 
 $(MT_LITEDIR)/%.o:%.c | prep
@@ -189,7 +197,7 @@ $(ST_LITELIB): $(ST_LITEOBJS)
 	$(STRIP) $^
 	$(AR) rcsD $@ $^
 
-$(ST_LITEDIR)/%.o:%.cpp | prep
+$(ST_LITEDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(ST_LITEFLAGS) $(ST_CPPFLAGS) -c $< -o $@
 
 $(ST_LITEDIR)/%.o:%.c | prep
@@ -203,7 +211,7 @@ test_mt: | debug_mt $(MT_TESTBIN)
 $(MT_TESTBIN): $(MT_TESTOBJS) $(MT_DEBUGLIB)
 	$(GPP) $(MT_TESTFLAGS) $(MT_LDFLAGS) $^ $(MT_TESTLIBS) $(MT_LIBS) -o $@
 
-$(MT_TESTDIR)/%.o:%.cpp | prep
+$(MT_TESTDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(MT_TESTFLAGS) $(MT_CPPFLAGS) -c $< -o $@
 
 # Single thread
@@ -212,7 +220,7 @@ test_st: | debug_st $(ST_TESTBIN)
 $(ST_TESTBIN): $(ST_TESTOBJS) $(ST_DEBUGLIB)
 	$(GPP) $(ST_TESTFLAGS) $(ST_LDFLAGS) $^ $(ST_TESTLIBS) $(ST_LIBS) -o $@
 
-$(ST_TESTDIR)/%.o:%.cpp | prep
+$(ST_TESTDIR)/%.o:%.cpp $(STD_STAMP) | prep
 	$(GPP) $(ST_TESTFLAGS) $(ST_CPPFLAGS) -c $< -o $@
 
 #############################################################################

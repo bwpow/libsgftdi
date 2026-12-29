@@ -52,7 +52,7 @@ class FtdiStreamStatic
 			state->should_run = false;
 
 			#ifdef SHAGA_THREADING
-			state->should_cancel.store (true, std::memory_order::memory_order_release);
+			state->should_cancel.store (true, std::memory_order_release);
 			#else
 			state->should_cancel = true;
 			#endif // SHAGA_THREADING
@@ -70,7 +70,7 @@ class FtdiStreamStatic
 			cancel (state);
 
 			try {
-				state->error_spsc.push_back (fmt::format (format, args...));
+				state->error_spsc.push_back (fmt::format (fmt::runtime (format), args...));
 			}
 			catch (...) { /* Intentionally ignored */ }
 		}
@@ -343,7 +343,7 @@ class FtdiStreamStatic
 			/* Check if we should stop running */
 
 			#ifdef SHAGA_THREADING
-				if (true == state->should_cancel.load (std::memory_order::memory_order_acquire)) {
+				if (true == state->should_cancel.load (std::memory_order_acquire)) {
 					state->should_run = false;
 					return;
 				}
@@ -502,7 +502,7 @@ class FtdiStreamStatic
 				state->should_run = true;
 
 				#ifdef SHAGA_THREADING
-					state->should_cancel.store (false, std::memory_order::memory_order_release);
+					state->should_cancel.store (false, std::memory_order_release);
 				#else
 					state->should_cancel = false;
 				#endif // SHAGA_THREADING
@@ -875,7 +875,7 @@ void FtdiStream::stop_poll (void)
 
 	if (true == _naked_state->is_started_poll) {
 		#ifdef SHAGA_THREADING
-		_naked_state->should_cancel.store (true, std::memory_order::memory_order_release);
+		_naked_state->should_cancel.store (true, std::memory_order_release);
 		#else
 		_naked_state->should_cancel = true;
 		#endif // SHAGA_THREADING
@@ -953,7 +953,7 @@ void FtdiStream::stop_thread (void)
 	std::lock_guard<std::mutex> lock (_mutex);
 
 	if (true == _naked_state->is_started_thr) {
-		_naked_state->should_cancel.store (true, std::memory_order::memory_order_release);
+		_naked_state->should_cancel.store (true, std::memory_order_release);
 		_naked_state->issue_notice ();
 
 		/* Now wait for thread to join */

@@ -176,7 +176,7 @@ void FtdiContext::populate_config (const shaga::INI *const ini, const std::strin
 			_config.flow = Config::FlowControl::DISABLE_FLOW_CTRL;
 		}
 		else {
-			cThrow ("Undefined flow control '{}'. Possible values are 'rts_cts', 'dtr_dsr', 'xon_xoff' and 'off'."sv, parity);
+			cThrow ("Undefined flow control '{}'. Possible values are 'rts_cts', 'dtr_dsr', 'xon_xoff' and 'off'."sv, flowctrl);
 		}
 	}
 
@@ -204,7 +204,7 @@ void FtdiContext::populate_config (const shaga::INI *const ini, const std::strin
 				_config.stopbits = STOP_BIT_2;
 				break;
 			default:
-				cThrow ("Undefined stopbits value '{}'. Possible values are '1' and '2'."sv, databits);
+				cThrow ("Undefined stopbits value '{}'. Possible values are '1' and '2'."sv, stopbits);
 		}
 	}
 

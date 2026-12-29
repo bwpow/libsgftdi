@@ -107,8 +107,8 @@ class FtdiStreamStaticState
 		volatile bool enabled {false};
 		bool submitted {false};
 		bool cancel_requested {false};
-		volatile uint_fast32_t counter_callbacks {0};
-		volatile uint_fast32_t counter_bytes {0};
+		uint_fast32_t counter_callbacks {0};
+		uint_fast32_t counter_bytes {0};
 
 	public:
 		explicit FtdiStreamStaticState (

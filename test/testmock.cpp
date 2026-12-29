@@ -550,3 +550,32 @@ TEST_F (StreamFixture, get_strings_closes_temporary_handle_on_descriptor_error_a
 	EXPECT_EQ ('x', output);
 	EXPECT_EQ (1, mock_usb.open_calls);
 }
+
+TEST (FtdiConfig, serial_settings_and_diagnostics)
+{
+	FtdiContext context {false};
+	shaga::INI ini {};
+	ini.set_string ("port", "parity", "even");
+	ini.set_string ("port", "databits", "7");
+	ini.set_string ("port", "flowctrl", "invalid-flow");
+	const auto expect_error {[&] (const std::string_view expected) {
+		try {
+			context.populate_config (ini, "port");
+			FAIL () << "Expected invalid serial configuration";
+		}
+		catch (const std::exception &error) {
+			EXPECT_NE (std::string_view::npos, std::string_view {error.what ()}.find (expected));
+		}
+	}};
+	expect_error ("Undefined flow control 'invalid-flow'");
+	ini.set_string ("port", "flowctrl", "rts_cts");
+	ini.set_string ("port", "stopbits", "3");
+	expect_error ("Undefined stopbits value '3'");
+	ini.set_string ("port", "stopbits", "2");
+	context.populate_config (ini, "port");
+	const auto &config {context.get_config ()};
+	EXPECT_EQ (FtdiContext::Config::FlowControl::RTS_CTS, config.flow);
+	EXPECT_EQ (STOP_BIT_2, config.stopbits);
+	EXPECT_EQ (BITS_7, config.databits);
+	EXPECT_EQ (EVEN, config.parity);
+}

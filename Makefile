@@ -9,6 +9,7 @@ STRIP ?= $(CROSS_COMPILE)strip --strip-unneeded --preserve-dates
 
 SHAGA_MARCH ?= native
 SHAGA_MTUNE ?= native
+SHAGA_STD ?= c++17
 
 DESTINCLUDE ?= /usr/local/include/
 DESTLIB ?= /usr/local/lib/
@@ -37,7 +38,7 @@ ST_CPPFLAGS = \
 	-fsized-deallocation \
 	-fwrapv \
 	-O3 \
-	-std=c++17 \
+	-std=$(SHAGA_STD) \
 	-march=$(SHAGA_MARCH) \
 	-mtune=$(SHAGA_MTUNE) \
 	-I$(DESTINCLUDE) \
